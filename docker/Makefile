@@ -32,7 +32,9 @@ build: ## build docker image
 			-e ADMIN_EMAIL="${ADMIN_EMAIL}" \
 			-e ADMIN_PASSWORD="${ADMIN_PASSWORD}" \
 			-e ALLOWED_HOSTS="*" \
-			-e BROKER_URL="redis://host.docker.internal:6379/0" \
+			-e BROKER_URL="amqp://guest:guest@host.docker.internal:5672/" \
+			-e CELERY_BROKER_URL="amqp://guest:guest@host.docker.internal:5672/" \
+			-e CRONTAB_REDIS_URL="redis://host.docker.internal:6379/1" \
 			-e CACHE_DEFAULT="redis://host.docker.internal:6379/0" \
 			-e CSRF_COOKIE_SECURE=False \
 			-e CSRF_TRUSTED_ORIGINS=http://localhost \
