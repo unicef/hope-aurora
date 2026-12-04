@@ -76,7 +76,7 @@ dependencies = [
   "psycopg[binary]>=3.3.7",
   "pyquery",
   "qrcode",
-  "sentry-sdk",
+  "sentry-sdk<3",                               # 3.0 drops configure_scope/push_scope and send_default_pii; needs a migration
   "setuptools>=84.1",                           # GHSA-xmj3-9gf7-h52w: Windows path escape in legacy wheels
   "social-auth-app-django>=5.6",                # CVE-2025-61783: unsafe account association via email
   "social-auth-core>=6.2",                      # CVE-2026-115910: OIDC nonce is not bound to the session

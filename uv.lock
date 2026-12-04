@@ -3,7 +3,7 @@ revision = 3
 requires-python = "==3.14.*"
 
 [options]
-exclude-newer = "2026-11-27T10:02:14.69386621Z"
+exclude-newer = "2026-11-27T15:48:40.41402442Z"
 exclude-newer-span = "P7D"
 
 [[package]]
@@ -4013,7 +4013,7 @@ requires-dist = [
     { name = "psycopg", extras = ["binary"], specifier = ">=3.3.7" },
     { name = "pyquery" },
     { name = "qrcode" },
-    { name = "sentry-sdk" },
+    { name = "sentry-sdk", specifier = "<3" },
     { name = "setuptools", specifier = ">=84.1" },
     { name = "social-auth-app-django", specifier = ">=5.6" },
     { name = "social-auth-core", specifier = ">=6.2" },
