@@ -14,6 +14,8 @@ To locally run stable not officially released version, simply
 			-e ADMIN_EMAIL="${ADMIN_EMAIL}" \
 			-e ADMIN_PASSWORD="${ADMIN_PASSWORD}" \
 			-e ALLOWED_HOSTS="*" \
+			-e BROKER_URL="amqp://[USER]:[PASSWORD]@[RABBITMQ_SERVER]:5672/" \
+			-e CELERY_BROKER_URL="amqp://[USER]:[PASSWORD]@[RABBITMQ_SERVER]:5672/" \
 			-e CACHE_URL="redis://[REDIS_SERVER]:[PORT]/0" \
 			-e CSRF_COOKIE_SECURE=False \
 			-e CSRF_TRUSTED_ORIGINS=http://localhost \

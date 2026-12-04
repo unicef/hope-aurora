@@ -3,8 +3,10 @@ x-env: &env
     - ADMIN_EMAIL=admin@example.com
     - ADMIN_PASSWORD=password
     - ALLOWED_HOSTS=*
+    - BROKER_URL=amqp://guest:guest@rabbitmq:5672/
+    - CELERY_BROKER_URL=amqp://guest:guest@rabbitmq:5672/
     - CACHE_DEFAULT=redis://redis:6379/0
-    - CELERY_BROKER_URL=redis://host.docker.internal:6379/0
+    - CRONTAB_REDIS_URL=redis://redis:6379/1
     - CSRF_COOKIE_SECURE=False
     - CSRF_TRUSTED_ORIGINS=http://localhost:8000
     - DATABASE_URL=postgres://postgres:password@db:5432/aurora
@@ -41,6 +43,7 @@ services:
     depends_on:
       - db
       - redis
+      - rabbitmq
 
   db:
     image: postgres:15
@@ -60,3 +63,14 @@ services:
     platform: linux/amd64
     <<: [ *env ]
     restart: always
+
+  rabbitmq:
+    image: rabbitmq:4-management
+    restart: always
+    ports:
+      - 15672:15672
+    healthcheck:
+      test: [ "CMD", "rabbitmq-diagnostics", "-q", "ping" ]
+      interval: 10s
+      timeout: 5s
+      retries: 5

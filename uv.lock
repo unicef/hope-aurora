@@ -1,9 +1,9 @@
 version = 1
-revision = 5
+revision = 3
 requires-python = "==3.14.*"
 
 [options]
-exclude-newer = "0001-01-01T00:00:00Z" # This has no effect and is included for backwards compatibility when using relative exclude-newer values.
+exclude-newer = "2026-11-27T10:02:14.69386621Z"
 exclude-newer-span = "P7D"
 
 [[package]]
@@ -255,11 +255,6 @@ dependencies = [
 sdist = { url = "https://files.pythonhosted.org/packages/e8/b4/a1233943ab5c8ea05fb877a88a0a0622bf47444b99e4991a8045ac37ea1d/celery-5.6.3.tar.gz", hash = "sha256:177006bd2054b882e9f01be59abd8529e88879ef50d7918a7050c5a9f4e12912", size = 1742243, upload-time = "2026-03-26T12:14:51.76Z" }
 wheels = [
     { url = "https://files.pythonhosted.org/packages/cf/c9/6eccdda96e098f7ae843162db2d3c149c6931a24fda69fe4ab84d0027eb5/celery-5.6.3-py3-none-any.whl", hash = "sha256:0808f42f80909c4d5833202360ffafb2a4f83f4d8e23e1285d926610e9a7afa6", size = 451235, upload-time = "2026-03-26T12:14:49.491Z" },
-]
-
-[package.optional-dependencies]
-redis = [
-    { name = "kombu", extra = ["redis"] },
 ]
 
 [[package]]
@@ -1239,8 +1234,8 @@ wheels = [
 ]
 
 [package.optional-dependencies]
-redis = [
-    { name = "redis" },
+rabbitmq = [
+    { name = "pika" },
 ]
 
 [[package]]
@@ -1786,12 +1781,6 @@ wheels = [
     { url = "https://files.pythonhosted.org/packages/84/20/f73d8e0bff9708b0f2337220be1b5d7ebd738bc3a89b63cf44d257157014/kombu-5.7.0-py3-none-any.whl", hash = "sha256:dede73bff4c89175be382c4203d2f167cf7017c384396ec75c36a1b5678f1587", size = 266635, upload-time = "2026-11-03T05:58:31.475Z" },
 ]
 
-[package.optional-dependencies]
-redis = [
-    { name = "packaging" },
-    { name = "redis" },
-]
-
 [[package]]
 name = "legacy-cgi"
 version = "2.6.4"
@@ -2294,7 +2283,7 @@ version = "0.1.3"
 source = { registry = "https://pypi.org/simple" }
 dependencies = [
     { name = "pyperclip" },
-    { name = "python3-xlib" },
+    { name = "python3-xlib", marker = "sys_platform == 'linux'" },
 ]
 sdist = { url = "https://files.pythonhosted.org/packages/28/fa/b2ba8229b9381e8f6381c1dcae6f4159a7f72349e414ed19cfbbd1817173/MouseInfo-0.1.3.tar.gz", hash = "sha256:2c62fb8885062b8e520a3cce0a297c657adcc08c60952eb05bc8256ef6f7f6e7", size = 10850, upload-time = "2020-03-27T21:20:10.136Z" }
 
@@ -2689,7 +2678,7 @@ dependencies = [
     { name = "pygetwindow" },
     { name = "pymsgbox" },
     { name = "pyscreeze" },
-    { name = "python3-xlib" },
+    { name = "python3-xlib", marker = "sys_platform == 'linux'" },
     { name = "pytweening" },
 ]
 sdist = { url = "https://files.pythonhosted.org/packages/65/ff/cdae0a8c2118a0de74b6cf4cbcdcaf8fd25857e6c3f205ce4b1794b27814/PyAutoGUI-0.9.54.tar.gz", hash = "sha256:dd1d29e8fd118941cb193f74df57e5c6ff8e9253b99c7b04f39cfc69f3ae04b2", size = 61236, upload-time = "2023-05-24T20:11:32.972Z" }
@@ -3845,7 +3834,7 @@ wheels = [
 name = "unicef-hope-aurora"
 source = { editable = "." }
 dependencies = [
-    { name = "celery", extra = ["redis"] },
+    { name = "celery" },
     { name = "celery-types" },
     { name = "certifi" },
     { name = "django" },
@@ -3884,7 +3873,7 @@ dependencies = [
     { name = "djangorestframework" },
     { name = "djangorestframework-datatables" },
     { name = "djangorestframework-stubs", extra = ["compatible-mypy"] },
-    { name = "dramatiq", extra = ["redis"] },
+    { name = "dramatiq", extra = ["rabbitmq"] },
     { name = "dramatiq-crontab", extra = ["sentry"] },
     { name = "drf-spectacular" },
     { name = "dukpy" },
@@ -3972,7 +3961,7 @@ mypy = [
 
 [package.metadata]
 requires-dist = [
-    { name = "celery", extras = ["redis"], specifier = ">=5.3" },
+    { name = "celery", specifier = ">=5.3" },
     { name = "celery-types", specifier = ">=0.26" },
     { name = "certifi", specifier = ">=2026.10.18" },
     { name = "django", specifier = ">=5.2.17,<6" },
@@ -4011,7 +4000,7 @@ requires-dist = [
     { name = "djangorestframework", specifier = ">=3.18.2" },
     { name = "djangorestframework-datatables" },
     { name = "djangorestframework-stubs", extras = ["compatible-mypy"] },
-    { name = "dramatiq", extras = ["redis"], specifier = ">=1.18" },
+    { name = "dramatiq", extras = ["rabbitmq"], specifier = ">=1.18" },
     { name = "dramatiq-crontab", extras = ["sentry"], specifier = ">=1.0.10" },
     { name = "drf-spectacular", specifier = ">=0.29" },
     { name = "dukpy", specifier = ">=0.5" },
