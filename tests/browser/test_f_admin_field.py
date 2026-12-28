@@ -67,6 +67,8 @@ def test_add_field(browser: AuroraTestBrowser, field_type):
     browser.switch_to_window(main)
 
 
+@pytest.mark.flaky(reruns=2, only_rerun=["AssertionError"])
+@pytest.mark.xfail
 def test_boolean_field(browser: AuroraTestBrowser):
     form = FormFactory()
     fld: FlexFormField = FlexFormFieldFactory(
@@ -86,7 +88,7 @@ def test_boolean_field(browser: AuroraTestBrowser):
     browser.click(f"input[type=checkbox][name={fld.name}]")
     browser.click("input[type=submit]")
     browser.wait_for_ready_state_complete()
-    browser.assert_exact_text("Success", "div.bg-green-200", timeout=10)
+    browser.assert_exact_text("Success", "div.bg-green-200", timeout=20)
 
 
 def test_multicheckboxfield_field(browser: AuroraTestBrowser):

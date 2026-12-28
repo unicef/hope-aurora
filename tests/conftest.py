@@ -31,7 +31,7 @@ def pytest_configure(config):
     os.environ["LOG_LEVEL"] = "DEBUG"
     os.environ["LOGGING_HANDLERS"] = "null"
     os.environ["AZURE_CLIENT_SECRET"] = "secret"
-    os.environ["AZURE_CLIENT_KEY"] = "key"
+    os.environ["AZURE_CLIENT_ID"] = "key"
     from django.conf import global_settings, settings
 
     settings.STORAGES = global_settings.STORAGES
@@ -43,6 +43,8 @@ def pytest_configure(config):
     settings.SOCIAL_AUTH_RESOURCE = "https://graph.microsoft.com"
     settings.SOCIAL_AUTH_AZUREAD_TENANT_OAUTH2_KEY = "key"
     settings.SOCIAL_AUTH_AZUREAD_TENANT_OAUTH2_SECRET = "secret"
+    # PBKDF2 is deliberately slow; every UserFactory and test login would pay for it.
+    settings.PASSWORD_HASHERS = ["django.contrib.auth.hashers.MD5PasswordHasher"]
 
 
 @pytest.fixture

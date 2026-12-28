@@ -2,7 +2,7 @@ import logging
 from typing import TYPE_CHECKING, Any
 
 from django.contrib.auth import get_user_model
-from social_core.exceptions import InvalidEmail
+from social_core.exceptions import AuthException
 from social_core.pipeline import social_auth
 from social_core.pipeline import user as social_core_user
 
@@ -52,7 +52,7 @@ def require_email(
         return
     if is_new and not details.get("email"):
         logger.error("Email couldn't be validated")
-        raise InvalidEmail(backend)
+        raise AuthException(backend, code="invalid_email")
 
 
 def create_user(backend: "BaseOAuth2", details: dict[str, Any], user: User | None = None, *args, **kwargs):
@@ -62,10 +62,8 @@ def create_user(backend: "BaseOAuth2", details: dict[str, Any], user: User | Non
     user = get_user_model().objects.create(
         email=details["email"],
         username=details["email"],
-        first_name=details.get("first_name"),
-        last_name=details.get(
-            "last_name",
-        ),
+        first_name=details.get("first_name") or "",
+        last_name=details.get("last_name") or "",
     )
     user.set_unusable_password()
     user.save()
@@ -80,8 +78,8 @@ def redir_to_form(backend: "BaseOAuth2", details: dict[str, Any], user: User | N
     user = get_user_model().objects.create(
         email=details["email"],
         username=details["email"],
-        first_name=details.get("first_name"),
-        last_name=details.get("last_name"),
+        first_name=details.get("first_name") or "",
+        last_name=details.get("last_name") or "",
     )
     user.set_unusable_password()
     user.save()

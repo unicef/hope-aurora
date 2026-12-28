@@ -12,7 +12,7 @@ import time
 import unicodedata
 from collections import deque
 from functools import wraps
-from hashlib import md5
+from hashlib import sha256
 from itertools import chain
 from pathlib import Path
 from sys import getsizeof, stderr
@@ -32,12 +32,14 @@ from django.template.defaultfilters import date
 from django.urls import reverse
 from django.utils import timezone
 from django.utils.cache import patch_cache_control
+from django.utils.crypto import salted_hmac
 from django.utils.functional import keep_lazy_text
 from django.utils.html import format_html
 from django.utils.text import slugify
 from django.utils.timezone import is_aware
 from flags.state import flag_enabled, flag_state
 from qrcode import constants
+from qrcode.image.pil import PilImage
 from qrcode.main import QRCode
 from qrcode.util import QRData
 
@@ -133,6 +135,15 @@ def safe_json(data):
     return json.dumps(data, cls=JSONEncoder)
 
 
+def as_bytes(value: bytes | memoryview | None) -> bytes:
+    """Normalize binary values returned by the different database backends."""
+    if value is None:
+        return b""
+    if isinstance(value, memoryview):
+        return value.tobytes()
+    return bytes(value)
+
+
 def jsonfy(data):
     return json.loads(safe_json(data))
 
@@ -214,7 +225,7 @@ def get_qrcode(content: QRData | bytes | str) -> str:
     qr_code = QRCode(error_correction=constants.ERROR_CORRECT_H)
     qr_code.add_data(content)
     qr_code.make()
-    qr_img = qr_code.make_image(fill_color="black", back_color="white").convert("RGB")  # type: ignore[union-attr]
+    qr_img = qr_code.make_image(image_factory=PilImage, fill_color="black", back_color="white").convert("RGB")
 
     # set size of QR code
     pos = ((qr_img.size[0] - logo.size[0]) // 2, (qr_img.size[1] - logo.size[1]) // 2)
@@ -284,7 +295,10 @@ def get_client_ip(request):
         ]:
             ip = request.META.get(x)
             if ip:
-                return ip.split(",")[0].strip()
+                value = ip.split(",")[0].strip()
+                if ":" in value:
+                    return value.split(":")[0].strip()
+                return value
     return None
 
 
@@ -297,7 +311,7 @@ def get_etag(request, *args, **kwargs):
         params = [time.time()]
     else:
         params = (VERSION,) + args
-    return md5("/".join(map(str, params)).encode()).hexdigest()
+    return sha256("/".join(map(str, params)).encode()).hexdigest()
 
 
 def last_day_of_month(date):
@@ -468,9 +482,14 @@ def never_ever_cache(decorated_function):
 
 
 def get_session_id(request: "HttpRequest|None" = None) -> str:
+    """Return a per-session cache-busting token.
+
+    It is rendered into pages, JSON and URLs, so it must never be the session key itself:
+    whoever reads the session key can replay it as the session cookie.
+    """
     r = request or state.request
-    if r and r.user.is_authenticated:
-        return r.session.session_key
+    if r and r.user.is_authenticated and r.session.session_key:
+        return salted_hmac("aurora.core.utils.get_session_id", r.session.session_key).hexdigest()
     return ""
 
 

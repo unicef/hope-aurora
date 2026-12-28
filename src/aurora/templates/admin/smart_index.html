@@ -1,11 +1,16 @@
-{% extends "admin/index.html" %}{% load i18n log static %}
+{% extends "admin/index.html" %}
+{% load i18n log static %}
 {% block nav-sidebar %}
     {% include "admin/nav_sidebar.html" with groups=groups %}
 {% endblock nav-sidebar %}
-
 {% block content %}
     <div id="content-main">
-        <input type="text" style="width: 578px;padding:10px;margin-bottom:10px" id="filterInput"  placeholder="Search for names..">
+        <input type="text"
+               style="width: 578px;
+                      padding:10px;
+                      margin-bottom:10px"
+               id="filterInput"
+               placeholder="Search for names..">
         {% if section %}
             <div class="module">
                 <table style="width: 100%" class="section">
@@ -15,7 +20,9 @@
                     {% for model in section.1 %}
                         <tr>
                             {% if model.admin_url %}
-                                <td scope="row"><a href="{{ model.admin_url }}">{{ model.label }}</a></td>
+                                <td scope="row">
+                                    <a href="{{ model.admin_url }}">{{ model.label }}</a>
+                                </td>
                             {% else %}
                                 <td scope="row">{{ model.model_name }}</td>
                             {% endif %}
@@ -25,7 +32,7 @@
             </div>
         {% elif groups %}
             {% for section, apps in groups.items %}
-                {% if section != '_hidden_' %}
+                {% if section != "_hidden_" %}
                     <div class="module">
                         <table style="width: 100%" class="section">
                             <caption>
@@ -34,7 +41,9 @@
                             {% for model in apps %}
                                 <tr>
                                     {% if model.admin_url %}
-                                        <td scope="row"><a href="{{ model.admin_url }}">{{ model.label }}</a></td>
+                                        <td scope="row">
+                                            <a href="{{ model.admin_url }}">{{ model.label }}</a>
+                                        </td>
                                     {% else %}
                                         <td scope="row">{{ model.model_name }}</td>
                                     {% endif %}
@@ -49,31 +58,28 @@
         {% endif %}
     </div>
 {% endblock content %}
-
 {% block sidebar %}
     <div id="content-related">
         <div class="module" id="recent-actions-module">
             {% if bookmarks %}
-                <h2>{% translate 'Quick Links' %}</h2>
+                <h2>{% translate "Quick Links" %}</h2>
                 <ul class="actionlist">
-                    {% for entry in bookmarks %}
-                        {{ entry }}
-                    {% endfor %}
+                    {% for entry in bookmarks %}{{ entry }}{% endfor %}
                 </ul>
             {% endif %}
-
-            <h2>{% translate 'Recent actions' %}</h2>
-
-            <h3>{% if smart_settings.ANYUSER_LOG %}
-                {% url "admin:admin_logentry_changelist" as aaaa %}
-                <a href="{{ aaaa }}">{% translate 'Actions' %}</a>
-                {% get_admin_log 10 as admin_log %}
-            {% else %}
-                <a href="">{% translate 'My actions' %}</a>
-                {% get_admin_log 10 as admin_log for_user user %}
-            {% endif %}</h3>
+            <h2>{% translate "Recent actions" %}</h2>
+            <h3>
+                {% if smart_settings.ANYUSER_LOG %}
+                    {% url "admin:admin_logentry_changelist" as aaaa %}
+                    <a href="{{ aaaa }}">{% translate "Actions" %}</a>
+                    {% get_admin_log 10 as admin_log %}
+                {% else %}
+                    <a href="">{% translate "My actions" %}</a>
+                    {% get_admin_log 10 as admin_log for_user user %}
+                {% endif %}
+            </h3>
             {% if not admin_log %}
-                <p>{% translate 'None available' %}</p>
+                <p>{% translate "None available" %}</p>
             {% else %}
                 <ul class="actionlist">
                     {% for entry in admin_log %}
@@ -85,10 +91,13 @@
                             {% endif %}
                             <br>
                             {% if entry.content_type %}
-                                <span class="mini quiet">{% filter capfirst %}
-                                    {{ entry.content_type }}{% endfilter %}</span>
+                                <span class="mini quiet">
+                                    {% filter capfirst %}
+                                        {{ entry.content_type }}
+                                    {% endfilter %}
+                                </span>
                             {% else %}
-                                <span class="mini quiet">{% translate 'Unknown content' %}</span>
+                                <span class="mini quiet">{% translate "Unknown content" %}</span>
                             {% endif %}
                             {% if smart_settings.ANYUSER_LOG %}
                                 (<a href="{% url "admin:admin_logentry_changelist" %}?user__id__exact={{ entry.user.pk }}">{{ entry.user }}</a>)
@@ -98,13 +107,12 @@
                 </ul>
             {% endif %}
         </div>
-    </div>{% endblock sidebar %}
-
+    </div>
+{% endblock sidebar %}
 {% block footer %}
-    <script type="text/javascript" src="{% static "admin/js/vendor/jquery/jquery.js" %}"></script>
-    <script type="text/javascript" src="{% static "admin/js/jquery.init.js" %}"></script>
+    <script src="{% static "admin/js/vendor/jquery/jquery.js" %}"></script>
+    <script src="{% static "admin/js/jquery.init.js" %}"></script>
     <script>
-
         function delay(callback, ms) {
             var timer = 0;
             return function () {
@@ -138,6 +146,5 @@
         })(django.jQuery);
 
     </script>
-    <div id="footer">
-    {% include "admin/_footer.html" %}
-    </div>{% endblock footer %}
+    <div id="footer">{% include "admin/_footer.html" %}</div>
+{% endblock footer %}

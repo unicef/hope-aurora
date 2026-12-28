@@ -7,6 +7,8 @@ from unittest.mock import Mock
 import pytest
 from webtest import Upload
 
+from aurora.core.utils import as_bytes
+
 if TYPE_CHECKING:
     from aurora.registration.models import Record
 
@@ -317,7 +319,7 @@ def test_upload_image(django_app, complex_registration, mock_storage):
     obj = res.context["record"]
     assert obj.data["family_name"] == "HH #1"
     assert obj.data["form2s"][1]["image"] == base64.b64encode(content).decode()
-    ff = json.loads(obj.files.tobytes().decode())
+    ff = json.loads(as_bytes(obj.files).decode())
     assert ff["form2s"][1]["image"] == base64.b64encode(content).decode()
 
 
@@ -376,3 +378,12 @@ def test_register_protected_registration(django_app, user, protected_registratio
     with user_grant_permissions(user, "registration.register", protected_registration):
         res = django_app.get(url, user=user.username)
     assert res.status_code == 200
+
+
+@pytest.mark.django_db
+@pytest.mark.mini_racer
+def test_register_protected_registration_authenticated_without_permission(django_app, user, protected_registration):
+    url = protected_registration.get_absolute_url()
+    res = django_app.get(url, user=user.username)
+    assert res.status_code == 302
+    assert res.headers["location"].startswith("/login?next=")

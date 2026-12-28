@@ -52,13 +52,15 @@ INSTALLED_APPS = [
     "smart_admin.apps.SmartLogsConfig",
     "smart_admin.apps.SmartTemplateConfig",
     "smart_admin.apps.SmartAuthConfig",
+    # Before SmartConfig so admin/login.html resolves to unicef-security's Azure form.
+    "unicef_security",
     "smart_admin.apps.SmartConfig",
     "aurora.administration.apps.AuroraAdminConfig",
     "aurora.web",
     "front_door.contrib",
-    "hijack",
     "rest_framework",
     "rest_framework.authtoken",
+    "drf_spectacular",
     "aurora.api",
     "admin_ordering",
     "django_sysinfo",
@@ -74,6 +76,7 @@ INSTALLED_APPS = [
     "jsoneditor",
     "captcha",
     "social_django",
+    "csp",
     "corsheaders",
     "simplemathcaptcha",
     "dbtemplates",
@@ -111,10 +114,19 @@ MIDDLEWARE = [
     "django.middleware.gzip.GZipMiddleware",
     # "django.middleware.cache.FetchFromCacheMiddleware",
     "debug_toolbar.middleware.DebugToolbarMiddleware",
-    "hijack.middleware.HijackUserMiddleware",
     "csp.middleware.CSPMiddleware",
 ] + env("EXTRA_MIDDLEWARES")
 X_FRAME_OPTIONS = "SAMEORIGIN"
+
+SECURE_PROXY_SSL_HEADER = env("SECURE_PROXY_SSL_HEADER")
+SECURE_SSL_REDIRECT = env("SECURE_SSL_REDIRECT")
+SECURE_HSTS_SECONDS = env("SECURE_HSTS_SECONDS")
+SECURE_HSTS_INCLUDE_SUBDOMAINS = env("SECURE_HSTS_INCLUDE_SUBDOMAINS")
+SECURE_HSTS_PRELOAD = env("SECURE_HSTS_PRELOAD")
+SECURE_CONTENT_TYPE_NOSNIFF = env("SECURE_CONTENT_TYPE_NOSNIFF")
+SECURE_REFERRER_POLICY = env("SECURE_REFERRER_POLICY")
+# The obsolete X-XSS-Protection header is deliberately NOT set, see
+# https://owasp.org/www-project-secure-headers/#x-xss-protection
 
 ROOT_URLCONF = "aurora.config.urls"
 
@@ -224,13 +236,14 @@ LANGUAGES = (
 )
 LOCALE_PATHS = (str(PACKAGE_DIR / "LOCALE"),)
 
-SESSION_COOKIE_AGE = 60 * 60 * 24 * 7  # 7 days
+SESSION_COOKIE_AGE = 60 * 60 * 24  # 1 day
 SESSION_COOKIE_SAMESITE = "Lax"
 SESSION_COOKIE_SECURE = env("SESSION_COOKIE_SECURE")
 SESSION_COOKIE_NAME = env("SESSION_COOKIE_NAME")
-SESSION_ENGINE = "django.contrib.sessions.backends.signed_cookies"
-SESSION_EXPIRE_AT_BROWSER_CLOSE = True
-SESSION_COOKIE_HTTPONLY = False  # for offline forms
+# Sessions must live server-side so that logout revokes them; signed cookies stay valid until they expire.
+SESSION_ENGINE = "django.contrib.sessions.backends.cached_db"
+SESSION_EXPIRE_AT_BROWSER_CLOSE = False
+SESSION_COOKIE_HTTPONLY = True
 
 TIME_ZONE = "UTC"
 
@@ -242,6 +255,10 @@ USE_TZ = True
 
 STATIC_URL = env("STATIC_URL")
 STATIC_ROOT = env("STATIC_ROOT") + STATIC_URL  # simplify nginx config
+STATICFILES_FINDERS = [
+    "django.contrib.staticfiles.finders.FileSystemFinder",
+    "aurora.web.finders.AppDirectoriesFinder",
+]
 
 STORAGES = {
     "default": {
@@ -264,8 +281,6 @@ CSRF_HEADER_NAME = "HTTP_X_CSRFTOKEN"
 CSRF_TRUSTED_ORIGINS = env("CSRF_TRUSTED_ORIGINS")
 CSRF_COOKIE_SECURE = env("CSRF_COOKIE_SECURE")
 
-SECURE_HSTS_PRELOAD = env("SECURE_HSTS_PRELOAD")
-SECURE_PROXY_SSL_HEADER = ("HTTP_X_FORWARDED_PROTO", "https")
 USE_X_FORWARDED_HOST = env("USE_X_FORWARDED_HOST")
 
 EMAIL_BACKEND = env("EMAIL_BACKEND")
@@ -366,6 +381,8 @@ AUTH_USER_MODEL = "security.User"
 
 LOGIN_URL = "/login"
 LOGIN_REDIRECT_URL = "/logged-in/"
+# unicef-security's admin login shows the password form only when this is set.
+LOGIN_ENABLED = True
 
 # allow upload big file
 DATA_UPLOAD_MAX_MEMORY_SIZE = 1024 * 1024 * 2  # 2M
@@ -375,11 +392,15 @@ HTTP2_PRELOAD_HEADERS = True
 HTTP2_PRESEND_CACHED_HEADERS = True
 HTTP2_SERVER_PUSH = False
 
-SECURE_HSTS_SECONDS = 60
-SECURE_HSTS_INCLUDE_SUBDOMAINS = True
-
 SILENCED_SYSTEM_CHECKS = ["debug_toolbar.W006", "urls.W005", "admin_extra_buttons.PERM"]
 
 MIGRATION_LOCK_KEY = env("MIGRATION_LOCK_KEY")
+
+SPECTACULAR_SETTINGS = {
+    "TITLE": "Aurora API",
+    "DESCRIPTION": "Aurora REST API Swagger Documentation",
+    "VERSION": "1.0.0",
+    "SERVE_INCLUDE_SCHEMA": True,
+}
 
 from .fragments import *  # noqa

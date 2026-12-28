@@ -3,14 +3,14 @@ import logging
 from typing import TYPE_CHECKING, Any, Iterable
 
 from admin_extra_buttons.decorators import button, link
-from adminfilters.dates import DateRangeFilter
 from adminfilters.filters import AutoCompleteFilter, NumberFilter, ValueFilter
 from django.conf import settings
 from django.shortcuts import render
 from django.urls import reverse
+from django_filters.filters import DateRangeFilter
 from smart_admin.modeladmin import SmartModelAdmin
 
-from ...core.utils import is_root
+from ...core.utils import as_bytes, is_root
 from ..forms import DecryptForm
 from .filters import HourFilter
 from .paginator import LargeTablePaginator
@@ -39,7 +39,7 @@ class RecordAdmin(SmartModelAdmin):
     list_filter = (
         ("registration", AutoCompleteFilter),
         ("id", NumberFilter),
-        ("timestamp", DateRangeFilter),
+        # ("timestamp", DateRangeFilter),
         HourFilter,
         ("unique_field", ValueFilter),
         "ignored",
@@ -96,7 +96,7 @@ class RecordAdmin(SmartModelAdmin):
     def inspect(self, request: "HttpRequest", pk: str) -> "HttpResponse":
         ctx = self.get_common_context(request, pk, title="Inspect")
         if self.object.files:
-            ctx["files_as_dict"] = json.loads(self.object.files.tobytes().decode())
+            ctx["files_as_dict"] = json.loads(as_bytes(self.object.files).decode())
         return render(request, "admin/registration/record/inspect.html", ctx)
 
     @button(permission=is_root)
