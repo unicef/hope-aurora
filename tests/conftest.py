@@ -43,6 +43,7 @@ def pytest_configure(config):
     settings.SOCIAL_AUTH_RESOURCE = "https://graph.microsoft.com"
     settings.SOCIAL_AUTH_AZUREAD_TENANT_OAUTH2_KEY = "key"
     settings.SOCIAL_AUTH_AZUREAD_TENANT_OAUTH2_SECRET = "secret"
+    settings.SOCIAL_AUTH_AZUREAD_TENANT_OAUTH2_TENANT_ID = "00000000-0000-0000-0000-000000000000"
     # Same setup as a local environment: password login limited to superusers.
     settings.AUTHENTICATION_BACKENDS = [
         "aurora.security.backend.AuroraAuthBackend",
