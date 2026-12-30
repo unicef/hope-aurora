@@ -25,7 +25,12 @@ def test_azure_signin_uses_post(db, client):
         assert f'href="{begin}"' not in content
 
 
-@override_settings(SOCIAL_AUTH_GOOGLE_OAUTH2_KEY="1", SOCIAL_AUTH_GOOGLE_OAUTH2_SECRET="2")
+@override_settings(
+    SOCIAL_AUTH_GOOGLE_OAUTH2_KEY="1",
+    SOCIAL_AUTH_GOOGLE_OAUTH2_SECRET="2",
+    # social-auth-core 7 raises AuthConfigurationError when the Azure tenant id is empty
+    SOCIAL_AUTH_AZUREAD_TENANT_OAUTH2_TENANT_ID="00000000-0000-0000-0000-000000000000",
+)
 def test_social_login(db, client):
     """Test login with SSO."""
     res = client.post(reverse("social:begin", kwargs={"backend": "azuread-tenant-oauth2"}))

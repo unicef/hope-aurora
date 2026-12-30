@@ -24,7 +24,7 @@ dynamic = [
 ]
 
 dependencies = [
-  "celery[redis]>=5.3",
+  "celery>=5.3",
   "celery-types>=0.26",
   "certifi>=2026.10.18",                        # GHSA-6q48-6c7w-9gw2: compromised emSign root CA
   "django>=5.2.17,<6",
@@ -63,7 +63,7 @@ dependencies = [
   "djangorestframework>=3.18.2",                # CVE-2026-114136, CVE-2026-114137, CVE-2026-114138
   "djangorestframework-datatables",
   "djangorestframework-stubs[compatible-mypy]",
-  "dramatiq[redis]>=1.18",
+  "dramatiq[rabbitmq]>=1.18",
   "dramatiq-crontab[sentry]>=1.0.10",
   "drf-spectacular>=0.29",
   "dukpy>=0.5",
@@ -76,7 +76,7 @@ dependencies = [
   "psycopg[binary]>=3.3.7",
   "pyquery",
   "qrcode",
-  "sentry-sdk",
+  "sentry-sdk<3",                               # 3.0 drops configure_scope/push_scope and send_default_pii; needs a migration
   "setuptools>=84.1",                           # GHSA-xmj3-9gf7-h52w: Windows path escape in legacy wheels
   "social-auth-app-django>=5.6",                # CVE-2025-61783: unsafe account association via email
   "social-auth-core>=6.2",                      # CVE-2026-115910: OIDC nonce is not bound to the session
