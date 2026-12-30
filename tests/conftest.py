@@ -43,6 +43,13 @@ def pytest_configure(config):
     settings.SOCIAL_AUTH_RESOURCE = "https://graph.microsoft.com"
     settings.SOCIAL_AUTH_AZUREAD_TENANT_OAUTH2_KEY = "key"
     settings.SOCIAL_AUTH_AZUREAD_TENANT_OAUTH2_SECRET = "secret"
+    # Same setup as a local environment: password login limited to superusers.
+    settings.AUTHENTICATION_BACKENDS = [
+        "aurora.security.backend.AuroraAuthBackend",
+        "social_core.backends.azuread_tenant.AzureADTenantOAuth2",
+        "unicef_security.backends.SuperuserModelBackend",
+    ]
+    settings.LOGIN_ENABLED = True
     # PBKDF2 is deliberately slow; every UserFactory and test login would pay for it.
     settings.PASSWORD_HASHERS = ["django.contrib.auth.hashers.MD5PasswordHasher"]
 

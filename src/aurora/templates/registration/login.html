@@ -18,22 +18,25 @@
     <section class="text-gray-700 body-font min-h-screen">
         <div class="flex justify-center bg-gray-100">
             <div class="mx-10">
-                {% if user_has_token or config.LOGIN_LOCAL %}
-                    <form action="{{ app_path }}" method="post" id="login-form">
-                        {% csrf_token %}
-                        <div class="form-row">
-                            {{ form.username.errors }}
-                            {{ form.username.label_tag }} {{ form.username }}
-                        </div>
-                        <div class="form-row">
-                            {{ form.password.errors }}
-                            {{ form.password.label_tag }} {{ form.password }}
-                            <input type="hidden" name="next" value="{{ next }}">
-                        </div>
-                        <div class="text-center my-10">
-                            <input type="submit" class="px-10 py-2 button btn-large" value="Login">
-                        </div>
-                    </form>
+                {% settings_value "LOGIN_ENABLED" as login_enabled %}
+                {% if login_enabled %}
+                    {% if user_has_token or config.LOGIN_LOCAL %}
+                        <form action="{{ app_path }}" method="post" id="login-form">
+                            {% csrf_token %}
+                            <div class="form-row">
+                                {{ form.username.errors }}
+                                {{ form.username.label_tag }} {{ form.username }}
+                            </div>
+                            <div class="form-row">
+                                {{ form.password.errors }}
+                                {{ form.password.label_tag }} {{ form.password }}
+                                <input type="hidden" name="next" value="{{ next }}">
+                            </div>
+                            <div class="text-center my-10">
+                                <input type="submit" class="px-10 py-2 button btn-large" value="Login">
+                            </div>
+                        </form>
+                    {% endif %}
                 {% endif %}
                 <hr>
                 {% if user_has_token or config.LOGIN_SSO %}
