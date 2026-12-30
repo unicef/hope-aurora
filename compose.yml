@@ -12,6 +12,7 @@ x-env: &env
     - DEFAULT_ORGANIZATION=UNICEF
     - DJANGO_ADMIN_URL=admin/
     - DJANGO_SETTINGS_MODULE=aurora.config.settings
+    - EXTRA_AUTHENTICATION_BACKENDS=unicef_security.backends.SuperuserModelBackend
     - FERNET_KEY=123
     - LOGGING_LEVEL=DEBUG
     - POSTGRES_DB=aurora

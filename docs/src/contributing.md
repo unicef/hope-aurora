@@ -38,13 +38,29 @@ Install [uv](https://docs.astral.sh/uv/)
     ./manage.py runserver
 
 
+### Password login
+
+By default Aurora only accepts Azure AD logins: username/password is refused everywhere, including
+API Basic authentication, and the login forms are hidden.
+
+To login locally with a password, enable a backend that supports it:
+
+    export EXTRA_AUTHENTICATION_BACKENDS="unicef_security.backends.SuperuserModelBackend"
+
+Only users that are both staff and superuser can login this way.
+
+!!! warning
+
+    This is intended for localhost only. Do not set it in deployed environments.
+
 !!! note
 
-    To facililate developing you can use:
+    To facilitate developing you can use, instead:
 
-        export AUTHENTICATION_BACKENDS="aurora.security.backends.AnyUserAuthBackend"
+        export EXTRA_AUTHENTICATION_BACKENDS="dev_tools.any_user_backend.AnyUserAuthBackend"
 
-    It works only if `DEBUG=True`
+    It creates any user whose name starts with `admin` or `user` at login.
+    It works only on localhost and if `DEBUG=True`
 
 
 

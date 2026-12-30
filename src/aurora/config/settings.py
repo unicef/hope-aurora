@@ -382,7 +382,8 @@ AUTH_USER_MODEL = "security.User"
 LOGIN_URL = "/login"
 LOGIN_REDIRECT_URL = "/logged-in/"
 # unicef-security's admin login shows the password form only when this is set.
-LOGIN_ENABLED = True
+# None of the default backends accepts a password, so the login forms are only useful with an extra one.
+LOGIN_ENABLED = bool(env("EXTRA_AUTHENTICATION_BACKENDS"))
 
 # allow upload big file
 DATA_UPLOAD_MAX_MEMORY_SIZE = 1024 * 1024 * 2  # 2M
